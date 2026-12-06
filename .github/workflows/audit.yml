@@ -1,0 +1,65 @@
+name: Audit
+on:
+  push:
+    branches: ["**", "!renovate/**", "!lint/**"]
+    paths: ["**/Cargo.lock", "**/Cargo.toml", ".config/**", ".github/workflows/audit.yml"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 0 * * *
+ 
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mise-audit:
+    name: Mise Audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: $/.github/actions/mise
+        with:
+          envs: ''
+
+      - run: mise audit --format sarif > mise-audit.sarif
+
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: "!cancelled()"
+        with:
+          sarif_file: "mise-audit.sarif"
+
+  cargo-audit:
+    name: Cargo Audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: $/.github/actions/mise
+        with:
+          envs: audit
+
+      - run: cargo audit --format sarif > cargo-audit.sarif
+        continue-on-error: true
+
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: "!cancelled()"
+        with:
+          sarif_file: "cargo-audit.sarif"
+
+
+
