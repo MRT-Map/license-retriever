@@ -1,6 +1,6 @@
 [tools]
 rust = { version = "nightly-2026-12-11", components = "rustfmt,clippy" }
-cargo-binstall = "1.29.0"
+cargo-binstall = "1.30.0"
 
 [settings]
 minimum_release_age = "3d"
