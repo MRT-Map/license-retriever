@@ -24,7 +24,7 @@ rmp-serde = "1.1"
 cargo_metadata = ">=0.17.0, <0.24.0"
 thiserror = ">=1.0.2, <3.0.0"
 log = "0.4.17"
-git2 = { version = ">=0.18.1, <0.22.0", features = ["https", "ssh"] }
+git2 = { version = ">=0.18.1, <0.23.0", features = ["https", "ssh"] }
 rayon = ">=0.8.0, <2.0.0"
 itertools = ">=0.2.1, <0.17.0"
 
